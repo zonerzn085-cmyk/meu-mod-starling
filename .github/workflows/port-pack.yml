@@ -33,7 +33,7 @@ jobs:
       - name: Port the pack (import, inventory, fetch jars, carry, report)
         run: horizon-port-pack port pack.zip work
 
-      - name: Farmer's Delight (the cooking pot's mod): fetch jar and carry data
+      - name: Fetch and carry Farmers Delight
         continue-on-error: true
         run: |
           horizon-port-pack fetch work farmersdelight
