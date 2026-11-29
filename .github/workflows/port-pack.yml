@@ -33,6 +33,13 @@ jobs:
       - name: Port the pack (import, inventory, fetch jars, carry, report)
         run: horizon-port-pack port pack.zip work
 
+      - name: Farmer's Delight (the cooking pot's mod): fetch jar and carry data
+        continue-on-error: true
+        run: |
+          horizon-port-pack fetch work farmersdelight
+          horizon-port-pack inventory work --offline
+          horizon-port-pack carry work farmersdelight
+
       - name: Upload results (everything except the jars)
         if: always()
         uses: actions/upload-artifact@v4
