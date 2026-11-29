@@ -30,35 +30,15 @@ jobs:
         if: steps.cache-tool.outputs.cache-hit != 'true'
         run: cargo install --git https://github.com/starling-client/starling --branch starling horizon-port-pack
 
-      - name: Import the pack
-        run: horizon-port-pack import pack.zip work
+      - name: Port the pack (import, inventory, fetch jars, carry, report)
+        run: horizon-port-pack port pack.zip work
 
-      - name: Inventory (classifies every mod)
-        run: horizon-port-pack inventory work
-
-      - name: Fetch jars (Modrinth CDN or your jars/ folder)
-        continue-on-error: true
-        run: |
-          if [ -d jars ]; then
-            horizon-port-pack fetch work --from jars
-          else
-            horizon-port-pack fetch work
-          fi
-
-      - name: Carry data over
-        continue-on-error: true
-        run: horizon-port-pack carry work
-
-      - name: Coverage report
-        continue-on-error: true
-        run: horizon-port-pack report work
-
-      - name: Upload results
+      - name: Upload results (everything except the jars)
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: port-work
           path: |
-            work/**/*.md
-            work/**/*.json
+            work
+            !work/jars
           if-no-files-found: warn
