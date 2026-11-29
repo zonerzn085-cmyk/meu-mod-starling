@@ -1,0 +1,49 @@
+# Coloque em: .github/workflows/native-smoke.yml
+# Gera um mod NATIVO de teste (o modelo oficial do cargo-horizon-mod) e empacota em .hmod.
+# O mod de teste manda "smoke_native says hello, <seu nome>!" no chat quando voce entra num mundo.
+# Como usar: aba Actions > "native-smoke" > Run workflow. Baixe o artifact "native-hmod".
+
+name: native-smoke
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo-horizon-mod
+        id: cache-tool
+        uses: actions/cache@v4
+        with:
+          path: ~/.cargo/bin/cargo-horizon-mod
+          key: cargo-horizon-mod-${{ runner.os }}-starling-native-v1
+
+      - name: Install cargo-horizon-mod
+        if: steps.cache-tool.outputs.cache-hit != 'true'
+        run: cargo install --git https://github.com/starling-client/starling --branch starling cargo-horizon-mod
+
+      - name: Create the native test mod
+        run: cargo horizon-mod new smoke_native --template native --name "Smoke Native"
+
+      - name: Build .hmod
+        working-directory: smoke_native
+        run: cargo horizon-mod build
+
+      - name: Show what was packed
+        working-directory: smoke_native
+        run: |
+          ls -l target/horizon-mod/
+          unzip -l target/horizon-mod/*.hmod | head -30
+          grep -A4 '^\[native\]' horizon-mod.toml
+
+      - name: Upload native .hmod
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-hmod
+          path: smoke_native/target/horizon-mod/*.hmod
+          if-no-files-found: error
