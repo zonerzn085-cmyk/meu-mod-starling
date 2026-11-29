@@ -23,11 +23,11 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cargo/bin/cargo-horizon-mod
-          key: cargo-horizon-mod-${{ runner.os }}-v1
+          key: cargo-horizon-mod-${{ runner.os }}-starling-v2
 
       - name: Install cargo-horizon-mod
         if: steps.cache-tool.outputs.cache-hit != 'true'
-        run: cargo install --git https://github.com/horizon-rust/horizon cargo-horizon-mod
+        run: cargo install --git https://github.com/starling-client/starling --branch starling cargo-horizon-mod
 
       - name: Choose mod folder
         run: |
