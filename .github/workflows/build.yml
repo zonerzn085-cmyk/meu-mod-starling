@@ -1,0 +1,57 @@
+# Coloque este arquivo em: .github/workflows/build.yml
+# Como usar: aba Actions > "build-hmod" > Run workflow.
+# Se existir um horizon-mod.toml na raiz do repositorio, ele builda o seu mod.
+# Se nao existir, gera um mod de teste (smoke-test) so para validar o processo.
+
+name: build-hmod
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo-horizon-mod
+        id: cache-tool
+        uses: actions/cache@v4
+        with:
+          path: ~/.cargo/bin/cargo-horizon-mod
+          key: cargo-horizon-mod-${{ runner.os }}-v1
+
+      - name: Install cargo-horizon-mod
+        if: steps.cache-tool.outputs.cache-hit != 'true'
+        run: cargo install --git https://github.com/horizon-rust/horizon cargo-horizon-mod
+
+      - name: Choose mod folder
+        run: |
+          if [ -f horizon-mod.toml ]; then
+            echo "MOD_DIR=." >> "$GITHUB_ENV"
+          else
+            cargo horizon-mod new smoke-test
+            echo "MOD_DIR=smoke-test" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build .hmod
+        working-directory: ${{ env.MOD_DIR }}
+        run: cargo horizon-mod build
+
+      - name: Check .hmod (same checks as the registry)
+        working-directory: ${{ env.MOD_DIR }}
+        run: |
+          for f in target/horizon-mod/*.hmod; do
+            cargo horizon-mod check "$f"
+          done
+
+      - name: Upload .hmod
+        uses: actions/upload-artifact@v4
+        with:
+          name: hmod
+          path: ${{ env.MOD_DIR }}/target/horizon-mod/*.hmod
+          if-no-files-found: error
