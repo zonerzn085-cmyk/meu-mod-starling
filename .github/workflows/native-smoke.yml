@@ -51,4 +51,3 @@ jobs:
           name: native-hmod
           path: smoke_native/target/horizon-mod/*.hmod
           if-no-files-found: error
-q
