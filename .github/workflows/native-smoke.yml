@@ -7,6 +7,10 @@ name: native-smoke
 
 on:
   workflow_dispatch:
+    inputs:
+      horizon:
+        description: "SDK build (full sha). Se falhar no Compile, tente outro da lista no chat."
+        default: "4dc6455d4a6773224792eb1f121a9b939dff3170"
 
 jobs:
   build:
@@ -28,7 +32,7 @@ jobs:
         run: cargo install --git https://github.com/starling-client/starling --branch starling cargo-horizon-mod
 
       - name: Create the native test mod
-        run: cargo horizon-mod new smoke_native --template native --name "Smoke Native"
+        run: cargo horizon-mod new smoke_native --template native --horizon "${{ inputs.horizon || '4dc6455d4a6773224792eb1f121a9b939dff3170' }}" --name "Smoke Native"
 
       - name: Build .hmod
         working-directory: smoke_native
@@ -47,3 +51,4 @@ jobs:
           name: native-hmod
           path: smoke_native/target/horizon-mod/*.hmod
           if-no-files-found: error
+q
